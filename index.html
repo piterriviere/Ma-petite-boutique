@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ma Petite Boutique</title>
+<meta name="claude:search" content="Petite boutique en ligne en français avec une grille de produits, un panier et un bouton pour envoyer sa commande au vendeur. Style clair et moderne, modifiable en changeant la liste de produits en haut du script. Modèle de site vitrine pour vendre des articles.">
+<style>
+:root{--bg:#faf8f5;--card:#fff;--ink:#1f1d1a;--muted:#6b665f;--accent:#e4572e;--accent-d:#c4421d;--line:#e8e3dc}
+@media (prefers-color-scheme:dark){:root{--bg:#171513;--card:#211e1b;--ink:#f3efe9;--muted:#a49d93;--line:#34302b}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:14px 20px}
+.logo{font-weight:800;font-size:1.25rem;letter-spacing:-.02em}
+.logo span{color:var(--accent)}
+.cart-btn{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer;font-size:.95rem}
+.cart-btn b{background:var(--accent);color:#fff;border-radius:999px;padding:1px 8px;margin-left:6px;font-size:.85rem}
+</style>
+<header>
+  <div class="logo">Ma Petite <span>Boutique</span></div>
+  <button class="cart-btn" id="open-cart">Panier<b id="count">0</b></button>
+</header>
+
+<style>
+.hero{text-align:center;padding:64px 20px 40px;max-width:720px;margin:0 auto}
+.hero h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.1;margin:0 0 14px;letter-spacing:-.03em}
+.hero p{color:var(--muted);font-size:1.1rem;margin:0 0 24px}
+.hero a{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:12px 26px;border-radius:999px}
+.hero a:hover{background:var(--accent-d)}
+</style>
+<section class="hero">
+  <h1>Des trucs sympas, faits avec soin.</h1>
+  <p>Choisis tes articles, ajoute-les au panier et envoie ta commande en deux clics.</p>
+  <a href="#produits">Voir les produits</a>
+</section>
+
+<style>
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+.wrap h2{font-size:1.5rem;margin:30px 0 16px}
+.sample{font-size:.8rem;color:var(--muted);margin:-8px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.pic{aspect-ratio:4/3;display:grid;place-items:center;font-size:3.6rem;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:contain;background:#fff}
+.info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.info h3{margin:0;font-size:1.05rem}
+.info p{margin:0;color:var(--muted);font-size:.9rem;flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.price{font-weight:800;font-size:1.1rem}
+.add{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer}
+.add:hover{background:var(--accent-d)}
+</style>
+<main class="wrap" id="produits">
+  <h2>Nos produits</h2>
+  <div class="grid" id="grid"></div>
+</main>
+
+<style>
+.about{max-width:640px;margin:60px auto 0;padding:0 20px;text-align:center}
+.about h2{margin-bottom:8px}
+.about p{color:var(--muted)}
+footer{margin-top:60px;border-top:1px solid var(--line);padding:24px 20px;text-align:center;color:var(--muted);font-size:.9rem}
+</style>
+<section class="about">
+  <h2>Comment ça marche ?</h2>
+  <p>1. Tu ajoutes tes articles au panier. 2. Tu cliques sur « Envoyer ma commande » : je reçois ta commande direct sur mon téléphone. 3. Vous vous mettez d'accord sur le paiement et la remise.</p>
+</section>
+<footer>© <span id="year"></span> Ma Petite Boutique</footer>
+
+<style>
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:20}
+.overlay.open{display:block}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(400px,100%);background:var(--card);z-index:21;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;padding:20px}
+.drawer.open{transform:none}
+.drawer h2{margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.x{background:none;border:0;font-size:1.6rem;color:var(--ink);cursor:pointer}
+#items{flex:1;overflow:auto}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item .n{flex:1;font-size:.95rem}
+.qty button{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.empty{color:var(--muted);text-align:center;margin-top:40px}
+.total{display:flex;justify-content:space-between;font-weight:800;font-size:1.1rem;padding:14px 0}
+.drawer input,.drawer textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;margin-bottom:8px}
+.cta{display:block;text-align:center;text-decoration:none;border:0;width:100%;border-radius:10px;padding:11px;font-weight:700;cursor:pointer;font-size:1rem;margin-top:6px}
+.send{background:var(--accent);color:#fff}
+.copy{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.hint{font-size:.8rem;color:var(--muted);margin:6px 0 0}
+</style>
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Panier">
+  <h2>Ton panier <button class="x" id="close-cart" aria-label="Fermer">×</button></h2>
+  <div id="items"></div>
+  <div class="total"><span>Total</span><span id="total">0 €</span></div>
+  <input id="name" placeholder="Ton prénom">
+  <textarea id="note" rows="2" placeholder="Un message ? (adresse, horaires de remise…)"></textarea>
+  <button class="cta send" id="send">Envoyer ma commande</button>
+  <button class="cta copy" id="copy">Copier ma commande</button>
+  <p class="hint" id="hint"></p>
+</aside>
+
+<script>
+// ====== À MODIFIER ======
+const BOUTIQUE = {
+  ntfyTopic: "boutique-1r5dd94mulmv",   // nom secret du canal qui t'envoie les commandes sur ton tel (app ntfy)
+  devise: "€"
+};
+// Pour une photo : ajoute photo: "bougie.jpg" (le fichier doit être dans le même dossier que index.html).
+// Sans photo, l'emoji est affiché.
+const PRODUITS = [
+  { id: 1, nom: "Chips nature", desc: "Chips nature, 150 g.", prix: 0.5, emoji: "🥔", couleur: "#fde8d7", photo: "chips.jpg" },
+  { id: 2, nom: "Coca-Cola", desc: "Bouteille 50 cl.", prix: 1, emoji: "🥤", couleur: "#fbdde3", photo: "coca.jpg" },
+  { id: 3, nom: "M&M's cacahuètes", desc: "Sachet de chocolats aux cacahuètes.", prix: 1, emoji: "🍫", couleur: "#fbeec4", photo: "mnm.jpg" }
+];
+// ========================
+
+const cart = {};
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("fr-FR", {maximumFractionDigits: 2}) + " " + BOUTIQUE.devise;
+
+$("year").textContent = new Date().getFullYear();
+
+$("grid").innerHTML = PRODUITS.map(p => `
+  <article class="card">
+    <div class="pic" style="background:${p.couleur}">${p.photo ? `<img src="${p.photo}" alt="${p.nom}">` : p.emoji}</div>
+    <div class="info">
+      <h3>${p.nom}</h3><p>${p.desc}</p>
+      <div class="row"><span class="price">${fmt(p.prix)}</span>
+      <button class="add" data-id="${p.id}">Ajouter</button></div>
+    </div>
+  </article>`).join("");
+
+function lines(){
+  return PRODUITS.filter(p => cart[p.id]).map(p => ({p, q: cart[p.id]}));
+}
+function message(){
+  const l = lines();
+  const total = l.reduce((s,x) => s + x.p.prix * x.q, 0);
+  const nom = $("name").value.trim();
+  let m = "Bonjour, je voudrais commander :\n" + l.map(x => `- ${x.q} × ${x.p.nom} (${fmt(x.p.prix * x.q)})`).join("\n");
+  m += `\nTotal : ${fmt(total)}`;
+  if ($("note").value.trim()) m += "\nMessage : " + $("note").value.trim();
+  if (nom) m += "\n\n" + nom;
+  return m;
+}
+function render(){
+  const l = lines();
+  $("count").textContent = l.reduce((s,x) => s + x.q, 0);
+  $("total").textContent = fmt(l.reduce((s,x) => s + x.p.prix * x.q, 0));
+  $("items").innerHTML = l.length ? l.map(x => `
+    <div class="item"><span class="n">${x.p.emoji} ${x.p.nom}<br><small>${fmt(x.p.prix)}</small></span>
+    <span class="qty"><button data-m="${x.p.id}">−</button> ${x.q} <button data-p="${x.p.id}">+</button></span></div>`).join("")
+    : '<p class="empty">Ton panier est vide.</p>';
+  $("send").style.opacity = $("copy").style.opacity = l.length ? 1 : .45;
+}
+function toggle(open){
+  $("drawer").classList.toggle("open", open);
+  $("overlay").classList.toggle("open", open);
+}
+document.addEventListener("click", e => {
+  const t = e.target;
+  if (t.dataset.id){ cart[t.dataset.id] = (cart[t.dataset.id]||0) + 1; render(); }
+  if (t.dataset.p){ cart[t.dataset.p]++; render(); }
+  if (t.dataset.m){ if (--cart[t.dataset.m] <= 0) delete cart[t.dataset.m]; render(); }
+});
+$("open-cart").onclick = () => toggle(true);
+$("close-cart").onclick = $("overlay").onclick = () => toggle(false);
+$("name").oninput = $("note").oninput = render;
+$("copy").onclick = async () => {
+  if (!lines().length) return;
+  try { await navigator.clipboard.writeText(message()); $("copy").textContent = "Copié ✓"; }
+  catch(err){ $("copy").textContent = "Copie impossible, sélectionne le texte à la main"; }
+  setTimeout(() => $("copy").textContent = "Copier ma commande", 2000);
+};
+$("send").onclick = async () => {
+  const l = lines(), btn = $("send");
+  if (!l.length) return;
+  if (!$("name").value.trim()){ $("hint").textContent = "Écris ton prénom pour que je sache qui commande."; $("name").focus(); return; }
+  btn.disabled = true; btn.textContent = "Envoi…";
+  try {
+    const r = await fetch("https://ntfy.sh/", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({topic: BOUTIQUE.ntfyTopic, title: "Commande de " + $("name").value.trim(), message: message(), tags: ["shopping_cart"], priority: 4})
+    });
+    if (!r.ok) throw new Error(r.status);
+    for (const k in cart) delete cart[k];
+    $("note").value = "";
+    $("hint").textContent = "Commande envoyée ✓ Merci !";
+    render();
+  } catch(err){
+    $("hint").textContent = "Envoi impossible. Copie ta commande et envoie-la à la main.";
+  }
+  btn.disabled = false; btn.textContent = "Envoyer ma commande";
+};
+render();
+</script>
+</body>
+</html>
